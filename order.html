@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оформление заказа — Sweet Atelier</title>
+  <meta name="description" content="Оформите заказ торта Sweet Atelier: проверьте конфигурацию, оставьте имя и телефон. Кондитер свяжется с вами для подтверждения деталей.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page="order">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container masthead">
+      <a class="wordmark" href="index.html" aria-label="Sweet Atelier — на главную">
+        <span class="wordmark__name">Sweet Atelier</span>
+        <span class="wordmark__sub">кондитерская · Москва</span>
+      </a>
+      <nav class="nav" id="mainNav" aria-label="Основная навигация">
+        <a href="index.html" data-nav="home">Главная</a>
+        <a href="catalog.html" data-nav="catalog">Каталог</a>
+        <a href="constructor.html" data-nav="constructor">Конструктор</a>
+        <a href="about.html" data-nav="about">О кондитере</a>
+        <a href="reviews.html" data-nav="reviews">Отзывы</a>
+        <a href="contacts.html" data-nav="contacts">Контакты</a>
+        <a class="nav__cta" href="constructor.html">Собрать торт</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn--line btn--sm header-cta" href="constructor.html">Собрать торт</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="nav-backdrop" id="navBackdrop"></div>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Оформление заказа</span>
+        </nav>
+        <div class="page-head__row">
+          <h1>Оформление заказа</h1>
+          <div class="page-head__aside">
+            <p class="page-head__lead">Проверьте конфигурацию торта и оставьте контакты. Кондитер свяжется с вами, чтобы подтвердить детали, дату и итоговую стоимость.</p>
+            <p class="page-head__lead" style="font-size:13px;color:var(--taupe)">В рабочее время перезваниваем в течение 15 минут после получения заявки.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-body page-body--tight" aria-label="Оформление заказа">
+      <div class="container">
+        <div class="order-layout" id="orderLayout">
+          <section class="order-summary" id="orderSummary" aria-label="Итоговая конфигурация торта">
+            <div class="order-summary__head">
+              <h2>Ваш заказ</h2>
+              <span class="order-kind">Загрузка…</span>
+            </div>
+            <p class="order-prelim-note">Загрузка конфигурации…</p>
+          </section>
+
+          <div class="order-form-wrap">
+            <span class="label">Контакты для связи</span>
+            <h2>Куда позвонить кондитеру?</h2>
+            <p class="order-form-intro">Оставьте имя и телефон — мы перезвоним, уточним детали и подтвердим заказ. Комментарий поможет нам подготовиться к разговору.</p>
+
+            <form id="orderForm" class="form-stack" novalidate>
+              <div class="field">
+                <label for="orderName">Имя <span class="req">*</span></label>
+                <input class="field-control" type="text" id="orderName" name="name" placeholder="Как к вам обращаться" autocomplete="name" maxlength="60" required>
+                <span class="field-error" data-error-for="name" role="alert"></span>
+              </div>
+              <div class="field">
+                <label for="orderPhone">Телефон <span class="req">*</span></label>
+                <input class="field-control" type="tel" id="orderPhone" name="phone" placeholder="+7 (999) 123-45-67" autocomplete="tel" inputmode="tel" maxlength="18" required>
+                <span class="field-error" data-error-for="phone" role="alert"></span>
+              </div>
+              <div class="field">
+                <label for="orderComment">Комментарий к заказу</label>
+                <textarea class="field-control" id="orderComment" name="comment" placeholder="Повод, пожелания по декору, удобное время доставки…" maxlength="600"></textarea>
+                <span class="field-error" data-error-for="comment" role="alert"></span>
+              </div>
+              <button class="btn btn--berry btn--wide" id="submitBtn" type="submit">
+                Подтвердить заказ
+                <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <p class="form-note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных. Это демонстрационный проект: заявка не отправляется на сервер, а сразу показывает экран подтверждения. Оплата — только после подтверждения заказа кондитером.</p>
+            </form>
+          </div>
+        </div>
+
+        <div class="success-screen" id="successScreen" tabindex="-1" hidden>
+          <span class="label">Заказ принят</span>
+          <h1>Спасибо за заказ!</h1>
+          <p class="success-text">Ваш торт почти отправился в работу. Кондитер свяжется с вами для подтверждения деталей.</p>
+          <div class="success-meta" id="successMeta"></div>
+          <div class="success-actions">
+            <a class="btn btn--ink" href="index.html">На главную</a>
+            <a class="link-underline" href="catalog.html">Вернуться в каталог</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <p class="footer-brand">Sweet Atelier</p>
+        <p class="footer-note">Кондитерская ручной работы. Торты на заказ по вашему вкусу, поводу и настроению.</p>
+      </div>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Разделы</h4>
+          <a href="index.html">Главная</a>
+          <a href="catalog.html">Каталог тортов</a>
+          <a href="constructor.html">Конструктор</a>
+          <a href="about.html">О кондитере</a>
+          <a href="reviews.html">Отзывы</a>
+          <a href="contacts.html">Контакты</a>
+        </div>
+        <div class="footer-col">
+          <h4>Заказ</h4>
+          <a href="constructor.html">Собрать свой торт</a>
+          <a href="catalog.html">Выбрать из каталога</a>
+          <a href="contacts.html#delivery">Доставка и оплата</a>
+          <a href="contacts.html#contactForm">Задать вопрос</a>
+        </div>
+        <div class="footer-col">
+          <h4>Контакты</h4>
+          <a href="tel:+74951234567">+7 (495) 123-45-67</a>
+          <a href="mailto:hello@sweetatelier.ru">hello@sweetatelier.ru</a>
+          <span>Москва, ул. Малая Бронная, 12</span>
+          <span>Ежедневно, 10:00–20:00</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Sweet Atelier</span>
+        <span>Демонстрационный проект. Цены, отзывы и контакты условны.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/order.js"></script>
+</body>
+</html>
