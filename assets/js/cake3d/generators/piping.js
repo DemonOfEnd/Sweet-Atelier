@@ -26,7 +26,8 @@ function sweepStar(options) {
     const r = radiusFn(t);
     for (let j = 0; j <= P; j++) {
       const psi = (j % P) / P * STAR;
-      const ridge = 1 + lobeAmp * Math.cos(lobes * psi + twist * t * STAR);
+      const phase = lobes * psi + twist * t * STAR;
+      const ridge = 1 + lobeAmp * (0.82 * Math.cos(phase) + 0.18 * Math.cos(2 * phase));
       const rad = r * ridge;
       const cx = Math.cos(psi), sx = Math.sin(psi);
       positions.push(
@@ -73,9 +74,11 @@ function sweepStar(options) {
     outward += dx * nrm.getX(k) + dy * nrm.getY(k) + dz * nrm.getZ(k);
   }
   if (outward < 0) {
-    for (let k = 0; k < nrm.count; k++) {
-      nrm.setXYZ(k, -nrm.getX(k), -nrm.getY(k), -nrm.getZ(k));
+    for (let k = 0; k < indices.length; k += 3) {
+      [indices[k + 1], indices[k + 2]] = [indices[k + 2], indices[k + 1]];
     }
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
   }
   geo.computeBoundingSphere();
   return geo;
@@ -88,15 +91,15 @@ export function buildRosetteGeometry(options) {
   const steps = opts.steps || 44;
   const profile = opts.profile || 16;
   const lobes = opts.lobes || 6;
-  const turns = opts.turns || 2.35;
+  const turns = opts.turns || 1.68;
 
   const centerFn = (t) => {
     const a = t * turns * Math.PI * 2;
     const ring = 0.72 * Math.pow(1 - t, 0.82);
-    const y = 0.98 * Math.pow(t, 0.94);
+    const y = 0.74 * t + 0.28 * t ** 7;
     return [Math.cos(a) * ring, y * 0.98, Math.sin(a) * ring];
   };
-  const radiusFn = (t) => 0.3 * (1 - 0.66 * Math.pow(t, 1.25));
+  const radiusFn = (t) => 0.37 * (1 - 0.96 * Math.pow(t, 2.6));
   const frameFn = (t) => {
     const e = 0.004;
     const t0 = Math.max(0, t - e), t1 = Math.min(1, t + e);
@@ -112,8 +115,8 @@ export function buildRosetteGeometry(options) {
     steps,
     profile,
     lobes,
-    lobeAmp: 0.17,
-    twist: 0.32,
+    lobeAmp: 0.23,
+    twist: 1.2,
     radiusFn,
     centerFn,
     frameFn
@@ -133,18 +136,18 @@ export function buildShellGeometry(options) {
 
   const centerFn = (t) => {
     const ang = Math.PI * (1 - t);
-    const x = Math.cos(ang) * (length / 2);
+    const x = (t - 0.5) * length * 1.22;
     const y = Math.sin(ang) * (height / 2) * 0.92 + baseTube * 0.35;
     const z = Math.sin(ang) * 0.1;
     return [x, y, z];
   };
-  const radiusFn = (t) => baseTube * (0.36 + 0.64 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t * 0.96 + 0.02))), 0.55));
+  const radiusFn = (t) => baseTube * (0.10 + 1.22 * Math.sin(Math.PI * Math.pow(t, 0.56)) ** 0.72);
   const frameFn = () => [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   return sweepStar({
     steps,
     profile,
     lobes,
-    lobeAmp: 0.16,
+    lobeAmp: 0.21,
     twist: 0.18,
     radiusFn,
     centerFn,

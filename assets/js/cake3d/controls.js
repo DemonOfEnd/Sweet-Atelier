@@ -21,6 +21,7 @@ export function createControls(options) {
   let limits = { minRadius: 20, maxRadius: 120 };
   let fitRadius = 60;
   let tween = null;
+  let targetLens = 1;
   const pointers = new Map();
   let drag = null;
   let pinch = null;
@@ -173,6 +174,7 @@ export function createControls(options) {
       state.tTheta = tween.from.theta + (tween.to.theta - tween.from.theta) * k;
       state.tPhi = tween.from.phi + (tween.to.phi - tween.from.phi) * k;
       state.tRadius = tween.from.radius + (tween.to.radius - tween.from.radius) * k;
+      targetLens = tween.from.lens + (tween.to.lens - tween.from.lens) * k;
       tLook.lerpVectors(tween.from.look, tween.to.look, k);
       if (t >= 1) tween = null;
       active = true;
@@ -194,6 +196,12 @@ export function createControls(options) {
     state.theta += (Math.abs(dTheta) > 1e-4 ? dTheta * k : dTheta);
     state.phi += (Math.abs(dPhi) > 1e-4 ? dPhi * k : dPhi);
     state.radius += (Math.abs(dRadius) > 1e-3 ? dRadius * k : dRadius);
+    if (camera.zoom !== targetLens) {
+      const delta = targetLens - camera.zoom;
+      camera.zoom = Math.abs(delta) < 1e-5 ? targetLens : camera.zoom + delta * k;
+      camera.updateProjectionMatrix();
+      active = true;
+    }
     look.lerp(tLook, 1 - Math.exp(-dt / 110));
     if (Math.abs(dTheta) > 1e-4 || Math.abs(dPhi) > 1e-4 || Math.abs(dRadius) > 1e-3 ||
         look.distanceToSquared(tLook) > 1e-4) active = true;
@@ -212,8 +220,9 @@ export function createControls(options) {
     applyCamera();
   }
 
-  function animateTo({ theta, phi, radius, look: lookTarget, duration }) {
-    const to = {
+  function animateTo({ theta, phi, radius, look: lookTarget, lens = 1, duration }) {
+    velocity.theta = velocity.phi = 0;
+    const to = { lens,
       theta: state.tTheta + shortestAngle(state.tTheta, theta),
       phi: clamp(phi, MIN_PHI, MAX_PHI),
       radius: clamp(radius, limits.minRadius, limits.maxRadius),
@@ -222,11 +231,15 @@ export function createControls(options) {
     if (!duration || reduced) {
       velocity.theta = 0; velocity.phi = 0;
       state.tTheta = to.theta; state.tPhi = to.phi; state.tRadius = to.radius;
+      tween = null;
+      camera.zoom = targetLens = lens;
+      camera.updateProjectionMatrix();
+      snapTo(to);
       tLook.copy(to.look);
     } else {
       tween = {
         start: performance.now(), duration,
-        from: { theta: state.theta, phi: state.phi, radius: state.radius, look: look.clone() },
+        from: { lens: camera.zoom, theta: state.theta, phi: state.phi, radius: state.radius, look: look.clone() },
         to,
         ease: easeInOutCubic
       };

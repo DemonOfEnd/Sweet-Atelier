@@ -158,8 +158,8 @@ test('createCamera: пресеты ракурсов и отмена активн
   const a = ctl.log.anims[0];
   assert.equal(a.theta, DEFAULT_THETA + VIEW_PRESETS.top.thetaOffset);
   assert.equal(a.phi, VIEW_PRESETS.top.phi);
-  assert.ok(Math.abs(a.radius - fr.fit * VIEW_PRESETS.top.zoom) < 1e-9);
-  assert.ok(a.look.y > fr.target.y, 'в виде сверху взгляд чуть приподнят');
+  assert.ok(Math.abs(a.radius - computeFraming(SINGLE, 1.395, VIEW_PRESETS.top).fit) < 1e-9);
+  assert.ok(a.look.distanceTo(computeFraming(SINGLE, 1.395, VIEW_PRESETS.top).target) < 1e-9);
   assert.equal(a.duration, 700);
   assert.equal(cc.setView('nope'), null);
 
@@ -173,7 +173,7 @@ test('createCamera: пресеты ракурсов и отмена активн
   cc2.setView('close');
   assert.equal(ctl2.log.anims[0].duration, 0);
   assert.equal(ctl2.log.anims[0].phi, VIEW_PRESETS.close.phi);
-  assert.ok(Math.abs(ctl2.log.anims[0].radius - cc2.framing.fit * VIEW_PRESETS.close.zoom) < 1e-9);
+  assert.ok(Math.abs(ctl2.log.anims[0].radius - computeFraming(SINGLE, 1.395, VIEW_PRESETS.close).fit) < 1e-9);
 
   // resetView возвращает общий вид
   cc.resetView();
@@ -205,4 +205,19 @@ test('шум материалов: детерминизм, диапазон и �
     assert.ok(f1 >= 0 && f1 <= 1, 'fbm в [0,1]: ' + f1);
   }
   assert.notEqual(fbm(1.1, 2.2, 4, 4, 17), fbm(1.1, 2.2, 4, 4, 18));
+});
+
+ test('all presets keep sampled cake bounds within safe margins', () => {
+  for (const aspect of [0.62, 1, 1.395, 3.2]) for (const state of [SINGLE, TWO_TIER, WITH_CANDLES]) for (const preset of Object.values(VIEW_PRESETS)) {
+    const fr = computeFraming(state, aspect, preset);
+    const cam = new THREE.PerspectiveCamera(30, aspect, 0.5, 600);
+    const fit = computeFraming(state, aspect).fit;
+    assert.ok(Math.abs(fr.fit - fit * (preset === VIEW_PRESETS.close ? 0.68 : 1)) < 1e-8);
+    cam.zoom = fr.lens;
+    cam.updateProjectionMatrix();
+    const theta = DEFAULT_THETA + preset.thetaOffset;
+    cam.position.copy(fr.target).addScaledVector(new THREE.Vector3(Math.sin(preset.phi)*Math.sin(theta), Math.cos(preset.phi), Math.sin(preset.phi)*Math.cos(theta)), fr.fit);
+    cam.lookAt(fr.target); cam.updateMatrixWorld(true);
+    for (const point of samplePoints(state)) { const v = point.clone().project(cam); assert.ok(Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.98); }
+  }
 });

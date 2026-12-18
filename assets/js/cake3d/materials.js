@@ -383,7 +383,7 @@ export function createMaterialLibrary(options) {
       dark: { color: '#381C13', roughness: 0.3, clearcoat: 0.5, ccRoughness: 0.32 },
       milk: { color: '#6A3D27', roughness: 0.34, clearcoat: 0.4, ccRoughness: 0.36 },
       white: { color: '#EFE1C8', roughness: 0.4, clearcoat: 0.3, ccRoughness: 0.4 },
-      glaze: { color: '#341910', roughness: 0.2, clearcoat: 0.85, ccRoughness: 0.18 },
+      glaze: { color: '#49271B', roughness: 0.46, clearcoat: 0.18, ccRoughness: 0.45 },
       ganache: { color: '#4A271B', roughness: 0.24, clearcoat: 0.55, ccRoughness: 0.25 },
       truffle: { color: '#4B2D21', roughness: 0.82, clearcoat: 0.0, ccRoughness: 0.8 }
     };
@@ -472,13 +472,13 @@ export function createMaterialLibrary(options) {
   }
 
   const simple = {
-    strawberry: () => register(new THREE.MeshPhysicalMaterial({ color: '#BE2530', roughness: 0.3, clearcoat: 0.22, clearcoatRoughness: 0.45, sheen: 0.35, sheenColor: new THREE.Color('#FF7E6B'), sheenRoughness: 0.4 })),
-    strawberryDark: () => register(new THREE.MeshPhysicalMaterial({ color: '#9E1E2A', roughness: 0.34, clearcoat: 0.18, clearcoatRoughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color('#FF7E6B'), sheenRoughness: 0.4 })),
+    strawberry: () => register(new THREE.MeshPhysicalMaterial({ color: '#BE2530', roughness: 0.48, clearcoat: 0.08, clearcoatRoughness: 0.45, sheen: 0.35, sheenColor: new THREE.Color('#FF7E6B'), sheenRoughness: 0.4 })),
+    strawberryDark: () => register(new THREE.MeshPhysicalMaterial({ color: '#9E1E2A', roughness: 0.49, clearcoat: 0.08, clearcoatRoughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color('#FF7E6B'), sheenRoughness: 0.4 })),
     seed: () => register(new THREE.MeshStandardMaterial({ color: '#E4C06C', roughness: 0.62 })),
     calyx: () => register(new THREE.MeshStandardMaterial({ color: '#58733F', roughness: 0.62, side: THREE.DoubleSide })),
     raspberry: () => register(new THREE.MeshPhysicalMaterial({ color: '#C33452', roughness: 0.62, clearcoat: 0.08, clearcoatRoughness: 0.6, sheen: 0.75, sheenColor: new THREE.Color('#FF8FA6'), sheenRoughness: 0.55 })),
     raspberryCore: () => register(new THREE.MeshStandardMaterial({ color: '#8C2038', roughness: 0.75 })),
-    blueberry: () => register(new THREE.MeshPhysicalMaterial({ color: '#373860', roughness: 0.46, clearcoat: 0.2, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#8E93C9'), sheenRoughness: 0.5 })),
+    blueberry: () => register(new THREE.MeshPhysicalMaterial({ color: '#373860', roughness: 0.72, clearcoat: 0.03, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#8E93C9'), sheenRoughness: 0.5 })),
     blueberryCrown: () => register(new THREE.MeshStandardMaterial({ color: '#23233F', roughness: 0.7 })),
     leaf: () => register(new THREE.MeshPhysicalMaterial({ color: '#587246', roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color('#A7C08B'), sheenRoughness: 0.5, side: THREE.DoubleSide })),
     macaronPistachio: () => register(new THREE.MeshPhysicalMaterial({ color: '#BCCF9F', roughness: 0.62, sheen: 0.3, sheenColor: new THREE.Color('#FFFFFF'), sheenRoughness: 0.6 })),
@@ -509,7 +509,7 @@ export function createMaterialLibrary(options) {
   }
 
   function flame(inner) {
-    return register(new THREE.MeshBasicMaterial({ color: inner ? '#FFF3D2' : '#FFB65C', toneMapped: false }));
+    return register(new THREE.MeshBasicMaterial({ color: inner ? '#FFF3D2' : '#FF9A32', transparent: !inner, opacity: inner ? 1 : 0.58, depthWrite: inner, toneMapped: false }));
   }
 
   function inscription(map) {
@@ -524,32 +524,34 @@ export function createMaterialLibrary(options) {
     }));
   }
 
-  /* Бесшовный бумажный фон студии: светлее за тортом, темнее к краям кадра */
-  function buildGroundCanvas(size) {
-    const canvas = makeCanvas(size);
-    const ctx = canvas.getContext('2d');
-    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0, '#C9B59F');
-    g.addColorStop(0.05, '#C2AE98');
-    g.addColorStop(0.16, '#B29D87');
-    g.addColorStop(0.4, '#9D8873');
-    g.addColorStop(1, '#7C6958');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, size, size);
-    return canvas;
-  }
-
+  // Бесшовная циклорама. Радиусы пятен задаются в сантиметрах относительно
+  // ножки и тарелки. У края геометрии цвет совпадает с фоном сцены.
   function ground() {
-    const map = texture('color:ground:256', () => buildGroundCanvas(256));
-    map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
-    const mat = new THREE.MeshStandardMaterial({
-      map,
-      color: '#FFFFFF',
-      roughness: 0.96,
-      metalness: 0,
-      envMapIntensity: 0.3
-    });
-    return register(mat);
+    return register(new THREE.ShaderMaterial({
+      uniforms: { rim: {value: 11}, paper: {value: new THREE.Color('#E6D8CA')},
+        edge: {value: new THREE.Color('#CDBBAE')} },
+      vertexShader: `
+        varying vec2 floorPoint;
+        void main() {
+          floorPoint = position.xz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        }`,
+      fragmentShader: `
+        varying vec2 floorPoint;
+        uniform float rim;
+        uniform vec3 paper, edge;
+        void main() {
+          vec2 p = floorPoint/rim;
+          float d = length(p);
+          float broad = length((p - vec2(.31,-.34))*vec2(.90,1.));
+          float occlusion = .19 * exp(-1.32*broad*broad)
+            + .28*(1.-smoothstep(.41,.66,d)) + .14*exp(-9.*d*d);
+          vec3 tint = mix(paper,edge,smoothstep(.35,4.,d));
+          gl_FragColor = vec4(tint*(1.-occlusion*vec3(.91,.99,1.06)),1.);
+          #include <colorspace_fragment>
+        }`,
+      toneMapped: false
+    }));
   }
 
   return {

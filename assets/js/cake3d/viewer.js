@@ -16,7 +16,7 @@ import { buildFallbackHtml, detectWebGL } from './fallback.js';
 import { createFocusTrap } from './accessibility.js';
 import { createDiagnostics } from './diagnostics.js';
 
-const BG = '#AC9882';
+const BG = '#CDBBAE';
 const GROUND_Y = -7.2;
 const diag = createDiagnostics();
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -297,11 +297,11 @@ function buildSceneParts(config) {
   lights = buildStudioLights(profile);
   scene.add(lights.group);
 
-  const groundGeo = new THREE.CircleGeometry(170, 72);
+  const groundGeo = new THREE.CircleGeometry(540, 96);
   groundGeo.rotateX(-Math.PI / 2);
   ground = new THREE.Mesh(groundGeo, materials.ground());
   ground.position.y = GROUND_Y;
-  ground.receiveShadow = true;
+  ground.receiveShadow = false;
   ground.name = 'studio-ground';
   scene.add(ground);
 
@@ -397,6 +397,7 @@ function resizeRenderer(immediate) {
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
   }
+  if (model && ground) ground.material.uniforms.rim.value = model.state.frameRadius;
   if (model && cameraCtl) cameraCtl.setFraming(model.state, aspect, Boolean(immediate));
   invalidate();
 }
