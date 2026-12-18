@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Конструктор торта — Sweet Atelier</title>
+  <meta name="description" content="Соберите свой торт в конструкторе Sweet Atelier: размер, бисквит, начинка, оформление, дополнения и дата. Стоимость пересчитывается автоматически.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page="constructor">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container masthead">
+      <a class="wordmark" href="index.html" aria-label="Sweet Atelier — на главную">
+        <span class="wordmark__name">Sweet Atelier</span>
+        <span class="wordmark__sub">кондитерская · Москва</span>
+      </a>
+      <nav class="nav" id="mainNav" aria-label="Основная навигация">
+        <a href="index.html" data-nav="home">Главная</a>
+        <a href="catalog.html" data-nav="catalog">Каталог</a>
+        <a href="constructor.html" data-nav="constructor">Конструктор</a>
+        <a href="about.html" data-nav="about">О кондитере</a>
+        <a href="reviews.html" data-nav="reviews">Отзывы</a>
+        <a href="contacts.html" data-nav="contacts">Контакты</a>
+        <a class="nav__cta" href="constructor.html">Собрать торт</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn--line btn--sm header-cta" href="constructor.html">Собрать торт</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="nav-backdrop" id="navBackdrop"></div>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Конструктор</span>
+        </nav>
+        <div class="page-head__row">
+          <h1>Конструктор</h1>
+          <div class="page-head__aside">
+            <p class="page-head__lead">Семь простых шагов — и мы знаем о вашем торте всё. Выбирайте параметры, следите за стоимостью и оформляйте заказ онлайн.</p>
+            <p class="page-head__lead" style="font-size:13px;color:var(--taupe)">Займёт около двух минут. Состав и дату можно менять до отправки заказа.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-body page-body--tight">
+      <div class="container">
+        <div id="constructorApp"></div>
+        <noscript>
+          <div class="empty-state">
+            <p>Для работы конструктора нужен JavaScript. Вы можете выбрать готовый торт в <a href="catalog.html">каталоге</a> или позвонить нам: <a href="tel:+74951234567">+7 (495) 123-45-67</a>.</p>
+          </div>
+        </noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <p class="footer-brand">Sweet Atelier</p>
+        <p class="footer-note">Кондитерская ручной работы. Торты на заказ по вашему вкусу, поводу и настроению.</p>
+      </div>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Разделы</h4>
+          <a href="index.html">Главная</a>
+          <a href="catalog.html">Каталог тортов</a>
+          <a href="constructor.html">Конструктор</a>
+          <a href="about.html">О кондитере</a>
+          <a href="reviews.html">Отзывы</a>
+          <a href="contacts.html">Контакты</a>
+        </div>
+        <div class="footer-col">
+          <h4>Заказ</h4>
+          <a href="constructor.html">Собрать свой торт</a>
+          <a href="catalog.html">Выбрать из каталога</a>
+          <a href="contacts.html#delivery">Доставка и оплата</a>
+          <a href="contacts.html#contactForm">Задать вопрос</a>
+        </div>
+        <div class="footer-col">
+          <h4>Контакты</h4>
+          <a href="tel:+74951234567">+7 (495) 123-45-67</a>
+          <a href="mailto:hello@sweetatelier.ru">hello@sweetatelier.ru</a>
+          <span>Москва, ул. Малая Бронная, 12</span>
+          <span>Ежедневно, 10:00–20:00</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Sweet Atelier</span>
+        <span>Демонстрационный проект. Цены, отзывы и контакты условны.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/constructor.js"></script>
+</body>
+</html>

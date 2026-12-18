@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sweet Atelier — торты на заказ ручной работы в Москве</title>
+  <meta name="description" content="Sweet Atelier — небольшая кондитерская ручной работы. Торты на заказ из натуральных продуктов: готовый каталог или свой дизайн в конструкторе.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container masthead">
+      <a class="wordmark" href="index.html" aria-label="Sweet Atelier — на главную">
+        <span class="wordmark__name">Sweet Atelier</span>
+        <span class="wordmark__sub">кондитерская · Москва</span>
+      </a>
+      <nav class="nav" id="mainNav" aria-label="Основная навигация">
+        <a href="index.html" data-nav="home">Главная</a>
+        <a href="catalog.html" data-nav="catalog">Каталог</a>
+        <a href="constructor.html" data-nav="constructor">Конструктор</a>
+        <a href="about.html" data-nav="about">О кондитере</a>
+        <a href="reviews.html" data-nav="reviews">Отзывы</a>
+        <a href="contacts.html" data-nav="contacts">Контакты</a>
+        <a class="nav__cta" href="constructor.html">Собрать торт</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn--line btn--sm header-cta" href="constructor.html">Собрать торт</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="nav-backdrop" id="navBackdrop"></div>
+
+  <main id="main">
+    <!-- Первый экран -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero__meta">
+          <span>Москва, ул. Малая Бронная, 12</span>
+          <span>Торты на заказ · за 24 часа</span>
+        </div>
+        <div class="hero__grid">
+          <div class="hero__copy">
+            <h1>Торт, созданный<br>специально<br>для вас</h1>
+            <div class="hero__foot">
+              <p class="hero__lead">Sweet Atelier — небольшая кондитерская ручной работы. Пекём торты под заказ из натуральных продуктов и собираем декор так, чтобы он подходил именно вашему празднику.</p>
+              <div class="hero__actions">
+                <a class="btn btn--berry" href="constructor.html">
+                  Создать свой торт
+                  <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a class="link-underline" href="catalog.html">Посмотреть каталог</a>
+              </div>
+            </div>
+          </div>
+          <figure class="hero__figure">
+            <img src="assets/images/hero.jpg" alt="Белый праздничный торт Sweet Atelier с ягодами" width="1100" height="1400" fetchpriority="high">
+            <figcaption>
+              <span>Strawberry Cloud — ягодный торт на заказ</span>
+              <span>1,2 кг</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Популярные торты -->
+    <section class="section" id="popular">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__title">
+            <span class="label">Избранное</span>
+            <h2>Торты, которые заказывают чаще всего</h2>
+          </div>
+          <div class="section-head__aside">
+            <p>Четыре вкуса, с которых начинают знакомство с кондитерской. Каждый торт собираем под заказ и украшаем вручную.</p>
+            <a class="link-underline link-arrow" href="catalog.html">
+              Весь каталог
+              <svg class="arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="cakes-grid cakes-grid--home" id="popularGrid"></div>
+      </div>
+    </section>
+
+    <!-- Подход -->
+    <section class="section section--band" id="approach">
+      <div class="container">
+        <div class="approach">
+          <figure class="approach__media">
+            <img src="assets/images/atelier.jpg" alt="Кондитеры готовят десерты на кухне Sweet Atelier" width="1100" height="1300" loading="lazy">
+            <figcaption>На кухне Sweet Atelier</figcaption>
+          </figure>
+          <div class="approach__copy">
+            <span class="label">Подход</span>
+            <h2>Мы печём так,<br>как пекли бы для себя</h2>
+            <p>В Sweet Atelier нет конвейера. Каждый торт начинается с бисквитов и кремов, которые мы готовим сами, и заканчивается декором, собранным руками.</p>
+            <p>Поэтому мы берём немного заказов в день. Так у каждого торта есть время настояться, а у нас — время сделать его аккуратно и без спешки.</p>
+            <dl class="facts">
+              <div class="fact">
+                <dt>Бисквиты и кремы</dt>
+                <dd>Готовим заново для каждого заказа, без готовых смесей.</dd>
+              </div>
+              <div class="fact">
+                <dt>Ягоды и шоколад</dt>
+                <dd>Свежие сезонные ягоды, сливки и настоящий шоколад.</dd>
+              </div>
+              <div class="fact">
+                <dt>Ручная работа</dt>
+                <dd>Собираем и украшаем каждый торт вручную — двух одинаковых не бывает.</dd>
+              </div>
+              <div class="fact">
+                <dt>Заказ заранее</dt>
+                <dd>Принимаем заказы минимум за 24 часа, чтобы успеть без спешки.</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Этапы заказа -->
+    <section class="section" id="process">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__title">
+            <span class="label">Как мы работаем</span>
+            <h2>Четыре шага до праздника</h2>
+          </div>
+          <div class="section-head__aside">
+            <p>От выбора вкуса до доставки — кондитер рядом на каждом этапе и подскажет, если сомневаетесь.</p>
+          </div>
+        </div>
+        <ol class="process-list">
+          <li class="process-row">
+            <span class="process-row__num">01</span>
+            <h3>Выбираете торт</h3>
+            <p>Берёте готовый вкус из каталога или собираете свой в конструкторе: размер, бисквит, начинка, оформление и дополнения.</p>
+          </li>
+          <li class="process-row">
+            <span class="process-row__num">02</span>
+            <h3>Оставляете заявку</h3>
+            <p>Указываете имя, телефон и пожелания. В рабочее время кондитер связывается с вами в течение 15 минут.</p>
+          </li>
+          <li class="process-row">
+            <span class="process-row__num">03</span>
+            <h3>Согласуем детали</h3>
+            <p>Подтверждаем дату, состав, декор и итоговую стоимость. Если нужен авторский торт, присылаем эскиз.</p>
+          </li>
+          <li class="process-row">
+            <span class="process-row__num">04</span>
+            <h3>Получаете торт</h3>
+            <p>Привозим в удобное время или ждём вас в кондитерской. Остаётся загадать желание и позвать гостей.</p>
+          </li>
+        </ol>
+        <div class="process-cta">
+          <p>Не знаете, с чего начать? Соберите свой торт в конструкторе — это займёт около двух минут.</p>
+          <a class="btn btn--ink" href="constructor.html">
+            Создать свой торт
+            <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section class="section section--dark" id="reviews">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__title">
+            <span class="label">Отзывы</span>
+            <h2>Слова гостей</h2>
+          </div>
+          <div class="section-head__aside">
+            <p>Так о тортах Sweet Atelier пишут в демонстрационных отзывах для этого проекта. Они не подтверждены реальными гостями.</p>
+          </div>
+        </div>
+        <div class="reviews-home" id="homeReviews"></div>
+        <div class="reviews-note">
+          <p>Отзывы на странице — демонстрационные. Мы показываем их, чтобы вы увидели, как выглядит раздел с цитатами.</p>
+          <a class="link-underline link-underline--light link-arrow" href="reviews.html">
+            Все отзывы
+            <svg class="arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Контакты -->
+    <section class="section section--tight" id="contacts">
+      <div class="container">
+        <div class="contacts-home">
+          <div class="contacts-home__copy">
+            <span class="label">Контакты</span>
+            <h2>Приходите или напишите</h2>
+            <p>Принимаем заказы онлайн и по телефону. Подскажем по вкусу, декору и срокам, даже если вы ещё только выбираете.</p>
+            <a class="link-underline link-arrow" href="contacts.html">
+              Контакты и схема проезда
+              <svg class="arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+          <dl class="contacts-home__list contact-list">
+            <div class="contact-row">
+              <dt>Адрес</dt>
+              <dd>Москва, ул. Малая Бронная, 12<small>5 минут от метро «Маяковская», вход со двора</small></dd>
+            </div>
+            <div class="contact-row">
+              <dt>Телефон</dt>
+              <dd><a href="tel:+74951234567">+7 (495) 123-45-67</a><small>Ежедневно, 10:00–20:00</small></dd>
+            </div>
+            <div class="contact-row">
+              <dt>Почта</dt>
+              <dd><a href="mailto:hello@sweetatelier.ru">hello@sweetatelier.ru</a></dd>
+            </div>
+            <div class="contact-row">
+              <dt>Получение</dt>
+              <dd>Самовывоз или доставка по Москве<small>Время и способ согласует кондитер</small></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <p class="footer-brand">Sweet Atelier</p>
+        <p class="footer-note">Кондитерская ручной работы. Торты на заказ по вашему вкусу, поводу и настроению.</p>
+      </div>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Разделы</h4>
+          <a href="index.html">Главная</a>
+          <a href="catalog.html">Каталог тортов</a>
+          <a href="constructor.html">Конструктор</a>
+          <a href="about.html">О кондитере</a>
+          <a href="reviews.html">Отзывы</a>
+          <a href="contacts.html">Контакты</a>
+        </div>
+        <div class="footer-col">
+          <h4>Заказ</h4>
+          <a href="constructor.html">Собрать свой торт</a>
+          <a href="catalog.html">Выбрать из каталога</a>
+          <a href="contacts.html#delivery">Доставка и оплата</a>
+          <a href="contacts.html#contactForm">Задать вопрос</a>
+        </div>
+        <div class="footer-col">
+          <h4>Контакты</h4>
+          <a href="tel:+74951234567">+7 (495) 123-45-67</a>
+          <a href="mailto:hello@sweetatelier.ru">hello@sweetatelier.ru</a>
+          <span>Москва, ул. Малая Бронная, 12</span>
+          <span>Ежедневно, 10:00–20:00</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Sweet Atelier</span>
+        <span>Демонстрационный проект. Цены, отзывы и контакты условны.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Окно «Подробнее» -->
+  <div class="modal" id="cakeModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Закрыть окно">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-media">
+        <img id="modalImg" src="assets/images/strawberry-cloud.jpg" alt="" width="1000" height="1000">
+      </div>
+      <div class="modal-body">
+        <span class="label" id="modalCategory">Каталог</span>
+        <h2 id="modalTitle">Strawberry Cloud</h2>
+        <p class="modal-desc" id="modalDesc"></p>
+        <p class="modal-long" id="modalLong"></p>
+        <div class="modal-facts">
+          <div class="modal-fact">
+            <span>Вес</span>
+            <strong id="modalWeight">1,2 кг</strong>
+          </div>
+          <div class="modal-fact">
+            <span>Порции</span>
+            <strong id="modalServings">8–10 порций</strong>
+          </div>
+        </div>
+        <p class="modal-composition" id="modalComposition"></p>
+        <div class="modal-footer">
+          <div class="price" id="modalPrice"></div>
+          <div class="modal-actions">
+            <a class="link-underline" href="constructor.html">Собрать свой</a>
+            <button class="btn btn--berry btn--sm" type="button" id="modalOrderBtn">Заказать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
