@@ -238,53 +238,60 @@ test('buildDripGeometry: разные размеры дают разные га�
   }
 });
 
-test('buildGlazeGroup: подтёки — тейдропы, соединены с глазурью, без blob и капсул', () => {
-  // Мок материалов: buildGlazeGroup использует только chocolateMaterial('glaze').
-  // Настоящая библиотека генерирует canvas-текстуры и требует DOM, поэтому в
-  // Node-юните подменяем её простым MeshStandardMaterial.
-  const glazeMat = new THREE.MeshStandardMaterial({ color: 0x3a2418 });
-  const mockMaterials = {
-    chocolateMaterial: () => glazeMat,
-    disposeMaterial() {},
-    dispose() {}
-  };
+function glaze(cut=false, seed=777) {
   const group = buildGlazeGroup({
-    radius: 8, height: 9.5, seed: 777, radialSegments: 48,
-    materials: mockMaterials, cut: false, dripCount: 12
+    radius:8, height:9.5, seed, radialSegments:48, cut, dripCount:12,
+    materials:{ chocolateMaterial: () => new THREE.MeshStandardMaterial() }
   });
-  const drips = [];
-  group.traverse((o) => { if (o.name === 'drip') drips.push(o); });
-  assert.equal(drips.length, 12, 'ровно 12 подтёков');
-  // Никаких старых капсул/блоб
-  let blobs = 0;
-  group.traverse((o) => { if (o.name === 'drip-blob') blobs += 1; });
-  assert.equal(blobs, 0, 'нет старых blob-объектов');
-  // Каждый подтёк — ExtrudeGeometry (тейдроп), не CapsuleGeometry
-  for (const d of drips) {
-    assert.ok(d.geometry.type === 'ExtrudeGeometry', 'подтёк — тейдроп (ExtrudeGeometry)');
-    assert.ok(d.geometry.attributes.position.count > 50, 'подтёк детальный');
-    const pos = d.geometry.attributes.position;
-    let maxY = -Infinity;
-    for (let i = 0; i < pos.count; i++) maxY = Math.max(maxY, pos.getY(i));
-    // Верх тейдропа у кромки бортика (max.y ≈ 0 локально), хвост вниз
-    assert.ok(maxY > -0.1 && maxY < 0.3, 'верх тейдропа у кромки, maxY=' + maxY);
-    let minY = Infinity;
-    for (let i = 0; i < pos.count; i++) minY = Math.min(minY, pos.getY(i));
-    assert.ok(minY < maxY - 0.8, 'есть видимый хвост вниз, tail=' + (maxY - minY));
+  assert.equal(group.children.length,1);
+  assert.equal(group.children[0].name,'glaze-sheet');
+  return group.children[0].geometry;
+}
+
+test('Глазурь — один лист с 12 потёками разной длины на стенке торта', () => {
+  const g = glaze();
+  finite(g);
+  const {rows,segments} = g.userData;
+  const p = g.attributes.position;
+  const depths = [];
+  for (let i=0; i<segments; i++) {
+    // Самая низкая точка каждого меридиана на наружной стороне.
+    let low = Infinity;
+    for (let j=i*rows+1; j<=(i+1)*rows; j++) {
+      if (p.getY(j) < low) low=p.getY(j);
+      if (p.getY(j) < 9) {
+        const radius=Math.hypot(p.getX(j),p.getZ(j));
+        assert.ok(radius>=7.87 && radius<8.21);
+      }
+    }
+    depths.push(9-low);
   }
-  // Подтёки встали на радиус R (8) на уровне бортика (H-0.5 = 9.0)
-  for (const d of drips) {
-    const r = Math.hypot(d.position.x, d.position.z);
-    assert.ok(Math.abs(r - 8) < 0.01, 'подтёк на радиус торта, r=' + r);
-    assert.ok(Math.abs(d.position.y - 9.0) < 0.01, 'верх на уровне бортика, y=' + d.position.y);
+  const tails=depths.filter((x,i)=>x>0.8 && x>depths[(i+segments-1)%segments] && x>=depths[(i+1)%segments]);
+  assert.equal(tails.length,12);
+  assert.ok(Math.max(...tails)>2.5);
+  assert.ok(new Set(tails.map(x=>Math.round(x*100))).size>1);
+  assert.ok(Math.min(...depths)>-0.1 && Math.min(...depths)<0.1);
+  assert.ok(p.count>50*12);
+  assert.ok(g.attributes.normal.getY(0)>0.99);
+  for (let i=1;i<=rows;i++) {
+    for (const attr of [p,g.attributes.normal])
+      assert.ok(new THREE.Vector3().fromBufferAttribute(attr,i)
+        .distanceTo(new THREE.Vector3().fromBufferAttribute(attr,i+rows*segments))<1e-6);
   }
-  // Вариативность: подтёки разной длины (не все одинаковые), есть длинные hero-капли
-  const lens = drips.map((d) => {
-    d.geometry.computeBoundingBox();
-    return d.geometry.boundingBox.max.y - d.geometry.boundingBox.min.y;
-  });
-  assert.ok(new Set(lens.map((v) => Math.round(v * 100))).size > 1, 'подтёки вариативны по длине: ' + lens.join(','));
-  assert.ok(Math.max(...lens) > 2.5, 'есть длинные hero-потёки, max=' + Math.max(...lens).toFixed(2));
-  // Очистка не падает
-  disposeObject3D(group, (m) => m.dispose && m.dispose());
+});
+
+test('Разрез не затянут глазурью, рисунок воспроизводим по seed', () => {
+  const g=glaze(true);
+  finite(g);
+  const p=g.attributes.position;
+  assert.deepEqual(p.array,glaze(true).attributes.position.array);
+  assert.notDeepEqual(p.array,glaze(true,1234).attributes.position.array);
+  for(let i=1;i<p.count;i++){
+    const a=Math.atan2(p.getX(i),p.getZ(i))-CUT_CENTER;
+    assert.ok(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>=CUT_GAP/2-1e-6);
+  }
+  for(let i=0;i<g.index.count;i+=3){
+    const ids=Array.from(g.index.array.slice(i,i+3)).filter(id=>id!==0);
+    assert.ok(Math.max(...ids)-Math.min(...ids)<=g.userData.rows+1);
+  }
 });

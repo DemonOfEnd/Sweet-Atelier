@@ -70,14 +70,14 @@ function measureExtents(camera, points, out) {
   return { maxAbsX, maxAbsY, minY, maxY };
 }
 
-export function computeFraming(modelState, aspect) {
+export function computeFraming(modelState, aspect, preset = VIEW_PRESETS.overview) {
   const a = Math.max(0.35, aspect || 1);
   const data = framingPoints(modelState);
   const target = new THREE.Vector3(0, data.centerY, 0);
-  const dir = directionFor(DEFAULT_THETA, DEFAULT_PHI);
+  const dir = directionFor(DEFAULT_THETA + preset.thetaOffset, preset.phi);
   const camera = new THREE.PerspectiveCamera(FOV, a, 0.5, 600);
   const v = new THREE.Vector3();
-  const CAP_X = 0.87, CAP_Y = 0.85;
+  const CAP_X = preset === VIEW_PRESETS.close ? 0.96 : 0.87, CAP_Y = preset === VIEW_PRESETS.close ? 0.94 : 0.85;
   const tanHalfV = Math.tan((FOV * DEG) / 2);
   let dist = 60;
 
@@ -88,34 +88,25 @@ export function computeFraming(modelState, aspect) {
     camera.updateProjectionMatrix();
   }
 
-  // Дистанция: итеративно подгоняем проекцию всех опорных точек под поля кадра.
-  for (let i = 0; i < 8; i++) {
-    place();
-    const m = measureExtents(camera, data.pts, v);
-    const over = Math.max(m.maxAbsX / CAP_X, m.maxAbsY / CAP_Y, 0.05);
-    dist *= over;
-    if (Math.abs(over - 1) < 0.003) break;
-  }
-
-  // Центрирование по вертикали: середина проекции должна совпадать с центром кадра.
-  for (let k = 0; k < 4; k++) {
+  // Радиус орбиты задан пресетом. Объектив подбираем по проекции при этом радиусе.
+  const fixed = preset !== VIEW_PRESETS.overview;
+  if (fixed) dist = computeFraming(modelState, aspect).fit * preset.zoom;
+  for (let k = 0; k < 15; k++) {
     place();
     const m = measureExtents(camera, data.pts, v);
     const mid = (m.minY + m.maxY) / 2;
-    if (Math.abs(mid) < 0.004) break;
-    target.y += mid * dist * tanHalfV;
+    const over = Math.max(m.maxAbsX / CAP_X, m.maxAbsY / CAP_Y, 0.05);
+    if (Math.abs(mid) < 0.0005 && (fixed || Math.abs(over - 1) < 0.0005)) break;
+    target.y += mid * dist * tanHalfV / Math.max(0.2, Math.sin(preset.phi));
+    if (!fixed) dist *= over;
   }
-  for (let i = 0; i < 5; i++) {
-    place();
-    const m = measureExtents(camera, data.pts, v);
-    const over = Math.max(Math.max(m.maxY, -m.minY) / CAP_Y, m.maxAbsX / CAP_X, 0.05);
-    dist *= over;
-    if (Math.abs(over - 1) < 0.003) break;
-  }
+  place();
+  const bounds = measureExtents(camera, data.pts, v);
+  const lens = fixed ? Math.min(CAP_X / bounds.maxAbsX, CAP_Y / bounds.maxAbsY) : 1;
 
   return {
     target,
-    fit: dist,
+    fit: dist, lens,
     topY: data.topY,
     minRadius: dist * 0.42,
     maxRadius: dist * 1.9
@@ -145,6 +136,10 @@ export function createCamera(camera, controls, options) {
     const prevFit = framing.fit;
     framing = next;
     controls.setLimits({ minRadius: next.minRadius, maxRadius: next.maxRadius });
+    if (activePreset && activePreset !== "overview") {
+      setView(activePreset, immediate);
+      return next;
+    }
     // Сохраняем выбранный пользователем зум относительно нового кадрирования
     controls.setFraming({
       look: next.target,
@@ -159,12 +154,12 @@ export function createCamera(camera, controls, options) {
     const preset = VIEW_PRESETS[name];
     if (!preset || !framing) return null;
     activePreset = name;
-    const lookY = framing.target.y + framing.topY * preset.lookLift;
+    const viewFrame = computeFraming(lastState, lastAspect, preset);
     controls.animateTo({
       theta: DEFAULT_THETA + preset.thetaOffset,
       phi: preset.phi,
-      radius: framing.fit * preset.zoom,
-      look: new THREE.Vector3(0, lookY, 0),
+      radius: viewFrame.fit, lens: viewFrame.lens,
+      look: viewFrame.target,
       duration: (immediateOpt || reducedMotion) ? 0 : 700
     });
     return preset;

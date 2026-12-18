@@ -1,13 +1,14 @@
 {
   "name": "sweet-atelier",
   "version": "1.0.0",
+  "type": "module",
   "private": true,
   "description": "Sweet Atelier — сайт кондитерской и интерактивный конструктор торта с 3D-эскизом",
   "scripts": {
     "serve": "python3 -m http.server 4173",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "node --test tests/unit/",
-    "test:e2e": "node --test --test-concurrency=1 tests/e2e/"
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1"

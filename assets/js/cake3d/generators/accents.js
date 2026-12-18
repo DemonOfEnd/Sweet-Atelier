@@ -4,13 +4,22 @@ import * as THREE from '../../../vendor/three/three.module.js';
 
 const V2 = THREE.Vector2;
 
-function flameGeometry(scale) {
+export function flameGeometry(scale) {
   const s = scale || 1;
   const pts = [
     new V2(0, 0), new V2(0.16 * s, 0.16 * s), new V2(0.28 * s, 0.44 * s), new V2(0.27 * s, 0.72 * s),
     new V2(0.16 * s, 1.02 * s), new V2(0.04 * s, 1.24 * s), new V2(0, 1.36 * s)
   ];
-  return new THREE.LatheGeometry(pts, 14);
+  const curve = new THREE.SplineCurve(pts);
+  const profile = curve.getPoints(24).map(p => new V2(Math.max(0, p.x), p.y));
+  const geo = new THREE.LatheGeometry(profile, 24);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const t = pos.getY(i) / (1.36 * s);
+    pos.setX(i, pos.getX(i) + 0.16 * s * t * t);
+  }
+  geo.computeVertexNormals();
+  return geo;
 }
 
 export function buildCandleGeometry() {
@@ -84,13 +93,13 @@ export function createTopper(options) {
   group.name = 'topper';
   const heartGeo = options.heartGeo || buildTopperHeartGeometry();
   const heart = new THREE.Mesh(heartGeo, materials.lacquer(color || '#873C43'));
-  heart.position.y = 10.6;
+  heart.position.y = 6.05;
   heart.rotation.y = 0.12;
   heart.castShadow = true;
   group.add(heart);
-  const stickGeo = new THREE.CylinderGeometry(0.11, 0.11, 11.6, 10);
+  const stickGeo = new THREE.CylinderGeometry(0.075, 0.075, 7.3, 10);
   const stick = new THREE.Mesh(stickGeo, materials.gold());
-  stick.position.y = 4.4;
+  stick.position.y = 3.04;
   stick.castShadow = true;
   group.add(stick);
   return group;

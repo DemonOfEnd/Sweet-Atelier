@@ -54,8 +54,8 @@ export function buildStudioLights(profile) {
   const group = new THREE.Group();
   group.name = 'studio-lights';
 
-  const key = new THREE.DirectionalLight('#FFF1DF', 2.45);
-  key.position.set(-24, 38, 30);
+  const key = new THREE.DirectionalLight('#FFF1DF', 1.65);
+  key.position.set(-18, 55, 24);
   key.target.position.set(0, 9, 0);
   key.castShadow = true;
   key.shadow.camera.left = -27;
@@ -66,10 +66,10 @@ export function buildStudioLights(profile) {
   key.shadow.camera.far = 140;
   key.shadow.bias = -0.0003;
   key.shadow.normalBias = 0.03;
-  key.shadow.radius = 3;
+  key.shadow.radius = 5;
   group.add(key, key.target);
 
-  const fill = new THREE.DirectionalLight('#FFE9DD', 0.24);
+  const fill = new THREE.DirectionalLight('#FFE9DD', 0.75);
   fill.position.set(30, 14, 24);
   fill.target.position.set(0, 8, 0);
   group.add(fill, fill.target);
@@ -79,7 +79,7 @@ export function buildStudioLights(profile) {
   rim.target.position.set(0, 11, 0);
   group.add(rim, rim.target);
 
-  const hemi = new THREE.HemisphereLight('#FFF7EC', '#B7A694', 0.12);
+  const hemi = new THREE.HemisphereLight('#FFF7EC', '#B7A694', 0.42);
   group.add(hemi);
 
   let currentProfile = profile;

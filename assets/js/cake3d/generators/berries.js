@@ -38,7 +38,7 @@ function seedPositions(count, seed) {
   for (let i = 0; i < count; i++) {
     const t = 0.16 + 0.67 * ((i + 0.5) / count);
     const phi = i * golden + rng.range(-0.18, 0.18);
-    const r = strawberryRadius(t) * 0.985;
+    const r = 0.97 * strawberryRadius(t) * (1 + 0.035 * Math.sin(t * 9.5)) - 0.012;
     out.push({ phi, t, r, y: (t - 0.5) * STRAWBERRY_H, s: rng.range(0.8, 1.15) });
   }
   return out;
@@ -158,7 +158,7 @@ export function createBerryKit(materials, quality) {
     positions.forEach((p, i) => {
       dummy.position.set(Math.cos(p.phi) * p.r, p.y, Math.sin(p.phi) * p.r);
       dummy.rotation.set(0, -p.phi + Math.PI / 2, 0);
-      dummy.scale.set(0.032 * p.s, 0.062 * p.s, 0.078 * p.s);
+      dummy.scale.set(0.024 * p.s, 0.048 * p.s, 0.025 * p.s);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     });
@@ -172,7 +172,7 @@ export function createBerryKit(materials, quality) {
     const r = rng.range(0.98, 1.26);
     const h = rng.range(2.25, 2.95);
     const body = new THREE.Mesh(strawberryBody, variant % 3 === 1 ? matStrawberryDark : matStrawberry);
-    body.scale.set(r, h / STRAWBERRY_H, r * 0.94);
+    body.scale.set(r, h / STRAWBERRY_H, r * rng.range(0.85, 0.98));
     body.castShadow = true;
     body.receiveShadow = true;
     body.name = 'strawberry';
@@ -210,7 +210,7 @@ export function createBerryKit(materials, quality) {
       const py = y * 0.78 + 0.42;
       dummy.position.set(px, py, pz);
       dummy.rotation.set(0, 0, 0);
-      const s = 0.27 * (0.86 + 0.28 * rng.next());
+      const s = 0.30 * (0.91 + 0.18 * rng.next());
       dummy.scale.set(s, s * 1.05, s);
       dummy.updateMatrix();
       drupe.setMatrixAt(i, dummy.matrix);
@@ -240,12 +240,20 @@ export function createBerryKit(materials, quality) {
     const body = new THREE.Mesh(cheapSphere, matBlueberry);
     body.castShadow = true;
     group.add(body);
-    const crownGeo = new THREE.TorusGeometry(0.22, 0.065, 6, 9);
+    const crownGeo = new THREE.TorusGeometry(0.19, 0.045, 8, 40);
+    const cp = crownGeo.attributes.position;
+    for (let i = 0; i < cp.count; i++) {
+      const x = cp.getX(i), y = cp.getY(i);
+      const a = Math.atan2(y, x);
+      const k = 1 + 0.27 * Math.cos(5 * a);
+      cp.setXYZ(i, x * k, y * k, cp.getZ(i) + 0.025 * Math.cos(5 * a));
+    }
+    crownGeo.computeVertexNormals();
     const crown = new THREE.Mesh(crownGeo, matBlueberryCrown);
     crown.rotation.x = Math.PI / 2;
     crown.position.y = 0.78;
     group.add(crown);
-    const dimple = new THREE.Mesh(new THREE.CircleGeometry(0.19, 9), matBlueberryCrown);
+    const dimple = new THREE.Mesh(new THREE.CircleGeometry(0.13, 20), matBlueberryCrown);
     dimple.rotation.x = -Math.PI / 2;
     dimple.position.y = 0.795;
     group.add(dimple);

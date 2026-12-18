@@ -14,7 +14,7 @@ import { buildPlate } from './generators/plate.js';
 import { buildGlazeGroup, buildShardGeometry, buildTruffleGeometry } from './generators/chocolate-drip.js';
 import { buildRosetteGeometry, buildShellGeometry, buildShellBorder } from './generators/piping.js';
 import { createBerryKit } from './generators/berries.js';
-import { createCandle, createTopper, createPearl, buildCandleGeometry, buildTopperHeartGeometry } from './generators/accents.js';
+import { flameGeometry, createCandle, createTopper, createPearl, buildCandleGeometry, buildTopperHeartGeometry } from './generators/accents.js';
 import { sectorGeometry } from './generators/sponge.js';
 import { createRng, findFreeSpot, polarOnTop, circleOverlaps } from './generators/rng.js';
 import { layoutInscription, ensureInscriptionFont, createInscriptionTexture } from './inscriptions.js';
@@ -48,12 +48,8 @@ export function createCakeModel(options) {
   const shellGeo = buildShellGeometry({ steps: Math.max(12, Math.round(profile.rosetteSteps * 0.42)), profile: Math.max(10, profile.rosetteLobes - 2), lobes: 7 });
   const candleGeo = buildCandleGeometry();
   const topperHeartGeo = buildTopperHeartGeometry();
-  const flameGeo = new THREE.LatheGeometry(
-    [0, 0.12, 0.3, 0.42, 0.36, 0.2, 0].map((r, i) => new THREE.Vector2(r, i * 0.2)), 14
-  );
-  const flameInnerGeo = new THREE.LatheGeometry(
-    [0, 0.07, 0.16, 0.2, 0.12, 0].map((r, i) => new THREE.Vector2(r, i * 0.15)), 12
-  );
+  const flameGeo = flameGeometry(1);
+  const flameInnerGeo = flameGeometry(0.58);
   const shardGeo = buildShardGeometry(2.4, 5.2);
   const pearlGeo = new THREE.SphereGeometry(1, 16, 12);
 
@@ -75,6 +71,7 @@ export function createCakeModel(options) {
   let tierState = [];
   let interiorEntries = [];
   let activeBerryKit = null;
+  let decorHeight = 0;
   let topRadius = 8;
   let topSurfaceY = 12;
   let inscriptionToken = 0;
@@ -148,7 +145,7 @@ export function createCakeModel(options) {
 
       // Прослойка-подложка между ярусами (секторная, чтобы не перекрывать разрез)
       if (i > 0) {
-        const divGeo = sectorGeometry(R + 0.42, 0.3, CUT_GAP, CUT_CENTER, 24);
+        const divGeo = sectorGeometry(R - 0.08, 0.3, CUT_GAP, CUT_CENTER, profile.radialSegments);
         const divider = new THREE.Mesh(divGeo, materials.boardMaterial());
         divider.name = 'tier-divider';
         divider.position.y = baseY - TIER_GAP - 0.02;
@@ -229,14 +226,14 @@ export function createCakeModel(options) {
     const addTopBorder = (radius, scale) => {
       const count = Math.max(14, Math.min(56, Math.round((Math.PI * 2 * radius) / (1.62 * scale))));
       const border = buildShellBorder({ radius, y: 0.06, count, geometry: shellGeo, material: pipingMat });
-      border.scale.setScalar(scale);
+
       top.add(border);
       return border;
     };
     const addBaseBorder = (radius, scale) => {
       const count = Math.max(16, Math.min(60, Math.round((Math.PI * 2 * radius) / (1.7 * scale))));
       const border = buildShellBorder({ radius, y: tierState[0].baseY + 0.12, count, geometry: shellGeo, material: pipingMat });
-      border.scale.setScalar(scale);
+
       decorRoot.add(border);
       return border;
     };
@@ -275,8 +272,8 @@ export function createCakeModel(options) {
     };
     const addBlueberry = (x, z, s) => {
       const berry = activeBerryKit.blueberry();
-      berry.scale.setScalar(s);
-      berry.position.set(x, 0.34 * s, z);
+      berry.scale.multiplyScalar(s);
+      berry.position.set(x, 0.74 * berry.scale.y + 0.09, z);
       top.add(berry);
     };
     const addMacaron = (x, z, s, kind) => {
@@ -328,7 +325,7 @@ export function createCakeModel(options) {
       addTopBorder(R - 0.62 * fs, fs * 0.9);
       // Венок из розеток: крупная в центре и шесть вокруг
       const centerR = R * 0.43 * fs;
-      addRosette(0, -centerR, R * 0.215 * fs);
+      if (!cfg.candles && !cfg.decorations.includes("topper")) addRosette(0, -centerR, R * 0.215 * fs);
       const ringR = R * 0.69;
       for (let i = 0; i < 6; i++) {
         const phi = Math.PI - 1.06 + (i * 0.424);
@@ -384,7 +381,7 @@ export function createCakeModel(options) {
       const shardMat = materials.chocolateMaterial('dark');
       const truffleMat = materials.chocolateMaterial('truffle');
       const zone = (r) => berryZone(0.38, 0.72, { r, margin: 0.25 });
-      const placedShards = [];
+
       for (let i = 0; i < 4; i++) {
         const pos = place(zone(1.0 * fs));
         if (!pos) break;
@@ -396,7 +393,7 @@ export function createCakeModel(options) {
         shard.name = 'chocolate-shard';
         top.add(shard);
         occupied.push({ x: pos.x, z: pos.z, r: 0.95 * fs });
-        placedShards.push(pos);
+
       }
       for (let i = 0; i < 3; i++) {
         const pos = place(berryZone(0.42, 0.72, { r: 1.15 * fs, margin: 0.3 }));
@@ -486,9 +483,6 @@ export function createCakeModel(options) {
       }
     }
 
-    const layouts = { minimal: layoutMinimal, vintage: layoutVintage, berries: layoutBerries, chocolate: layoutChocolate, custom: layoutCustom };
-    (layouts[cfg.exterior] || layoutMinimal)();
-
     /* Дополнения */
     if (cfg.candles) {
       const spots = [
@@ -502,14 +496,14 @@ export function createCakeModel(options) {
           geometry: candleGeo, flameGeo, flameInnerGeo
         });
         candle.position.set(spot.x, 0.02, spot.z);
-        candle.scale.setScalar(rng.range(0.82, 0.98));
+        candle.scale.set(rng.range(0.82, 0.98), rng.range(0.56, 0.66), 0.9);
         candle.rotation.y = rng.range(0, Math.PI * 2);
         top.add(candle);
         occupied.push({ x: spot.x, z: spot.z, r: 0.85 * fs });
       });
       if (profile.flameLight) {
         const light = new THREE.PointLight('#FFB067', 0.35, 17, 2);
-        light.position.set(0, 9.4, -0.24 * R);
+        light.position.set(0, 5.2, -0.24 * R);
         light.name = 'candle-glow';
         top.add(light);
       }
@@ -518,17 +512,20 @@ export function createCakeModel(options) {
     if (cfg.decorations && cfg.decorations.indexOf('topper') !== -1) {
       const pos = findFreeSpot(rng, {
         phiStart: Math.PI - 0.22, phiEnd: Math.PI + 0.22,
-        rMin: R * 0.36, rMax: R * 0.5, r: 1.0 * fs, margin: 0.25, inside: R * 0.82
-      }, occupied, 30);
+        rMin: R * 0.56, rMax: R * 0.65, r: 1.0 * fs, margin: 0.25, inside: R * 0.82
+      }, occupied, 30) || {x: 0, z: -0.61 * R};
       if (pos) {
         const topper = createTopper({ materials, color: '#873C43', heartGeo: topperHeartGeo });
         topper.position.set(pos.x, 0.02, pos.z);
-        topper.scale.setScalar(0.9 * fs);
+        topper.scale.setScalar(0.82 * fs);
         topper.rotation.y = rng.range(-0.1, 0.1);
         top.add(topper);
         occupied.push({ x: pos.x, z: pos.z, r: 1.05 * fs });
       }
     }
+
+    const layouts = { minimal: layoutMinimal, vintage: layoutVintage, berries: layoutBerries, chocolate: layoutChocolate, custom: layoutCustom };
+    (layouts[cfg.exterior] || layoutMinimal)();
 
     if (cfg.decorations && cfg.decorations.indexOf('decor') !== -1) {
       const zone = (r) => berryZone(0.36, 0.72, { r, margin: 0.24 });
@@ -550,6 +547,35 @@ export function createCakeModel(options) {
       if (bp) { occupied.push(bp); addBlueberry(bp.x, bp.z, 1.0 * fs); }
     }
 
+    // Ободок на открытой ступени поддерживает верхний ярус.
+    if (tierState.length > 1 && cfg.exterior !== 'minimal') {
+      const edge = R + 0.17;
+      const border = buildShellBorder({radius: edge, y: tierState.at(-1).baseY + 0.035,
+        count: Math.round(2*Math.PI*edge / 1.35), geometry: shellGeo, material: pipingMat});
+      decorRoot.add(border);
+    }
+    decorHeight = new THREE.Box3().setFromObject(top).max.y - topSurfaceY;
+    if (cut) {
+      // Не оставляем декор висеть в вырезанном секторе.
+      const missing = (x,z) => {
+        const a = Math.atan2(x,z) - CUT_CENTER;
+        return Math.abs(Math.atan2(Math.sin(a),Math.cos(a))) < CUT_GAP/2;
+      };
+      for (const child of top.children) {
+        if (!child.isInstancedMesh && missing(child.position.x, child.position.z)) child.visible = false;
+      }
+      const m = new THREE.Matrix4();
+      decorRoot.traverse(obj => {
+        if (obj.name !== 'shell-border') return;
+        let kept = 0;
+        for (let i=0; i<obj.count; i++) {
+          obj.getMatrixAt(i,m);
+          if (!missing(m.elements[12],m.elements[14])) obj.setMatrixAt(kept++,m);
+        }
+        obj.count = kept;
+        obj.instanceMatrix.needsUpdate = true;
+      });
+    }
     // Лёгкая проверка: декор не выходит за пределы верхней плоскости
     decorRoot.traverse((obj) => {
       if (obj.isMesh) { obj.frustumCulled = true; }
@@ -604,7 +630,7 @@ export function createCakeModel(options) {
       const ang = Math.atan2(x, z);
       const wave = (0.05 * Math.sin(4 * ang + rr * 4.5 + phase) * 0.6
         + 0.032 * Math.sin(7 * ang - rr * 8 + 1.3 + phase * 0.5)) * (1 - rr * rr);
-      return dome * (1 - rr * rr) - c0 + wave;
+      return dome * (1 - rr * rr) - c0 + (cfg.exterior === 'chocolate' ? 0.115 : wave);
     };
     const geo = new THREE.PlaneGeometry(w, h, 22, 10);
     geo.rotateX(-Math.PI / 2);
@@ -634,13 +660,13 @@ export function createCakeModel(options) {
     if (value === cut) return false;
     cut = value;
     applyCutVisibility();
-    if (cfg.exterior === 'chocolate') rebuildDecor();
+    rebuildDecor();
     return true;
   }
 
   function update(nextConfig, changes) {
     if (modelDisposed) return;
-    const prev = cfg;
+
     cfg = nextConfig;
     const list = changes || ['all'];
     const has = (key) => list.indexOf(key) !== -1 || list.indexOf('all') !== -1;
@@ -652,18 +678,11 @@ export function createCakeModel(options) {
       updateInscription();
       return;
     }
-    if (has('exterior')) {
-      applyFrostingColor();
-      rebuildDecor();
-    }
-    if (has('seed')) rebuildDecor();
-    if (has('additions')) rebuildDecor();
+    if (has('exterior')) applyFrostingColor();
+    if (has('exterior') || has('seed') || has('additions') || has('inscription')) rebuildDecor();
     if (has('base')) rebuildInterior();
-    if (has('inscription')) updateInscription();
-    if (!has('exterior') && !has('seed') && !has('additions') && !has('base') && !has('inscription')) {
-      // например, изменилась только дата — ничего не перестраиваем
-    }
-    void prev;
+    if (has('inscription') || has('exterior') || has('seed')) updateInscription();
+
   }
 
   function dispose() {
@@ -691,7 +710,7 @@ export function createCakeModel(options) {
       const baseRadius = tierState.length
         ? Math.max.apply(null, tierState.map((t) => t.radius))
         : topRadius;
-      const hasTopper = Array.isArray(cfg.decorations) && cfg.decorations.indexOf('topper') !== -1;
+
       // Границы кадра: подставка целиком плюс реальная высота декора сверху.
       // Рамка не зависит от того, включён ли разрез, поэтому камера не дёргается.
       return {
@@ -701,7 +720,7 @@ export function createCakeModel(options) {
         cut,
         frameRadius: baseRadius + 3.0,
         frameBottom: -7.2,
-        frameTop: topSurfaceY + (cfg.candles ? 6.8 : (hasTopper ? 5.2 : 1.5)),
+        frameTop: topSurfaceY + Math.max(1.5, decorHeight + 0.15),
         tiers: tierState.map((t) => ({ radius: t.radius, height: t.height, baseY: t.baseY }))
       };
     },
