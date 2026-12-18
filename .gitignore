@@ -1,0 +1,15 @@
+node_modules
+.DS_Store
+*.log
+
+# Артефакты прогонов Playwright: скриншоты и отчёты не коммитим
+tests/e2e/.artifacts/
+tests/e2e/artifacts/
+test-results/
+playwright-report/
+
+.env
+.env.*
+
+# Визуальные скриншоты для ручного/мультимодального ревью (не коммитим)
+visual-review/
