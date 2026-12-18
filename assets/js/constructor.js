@@ -290,12 +290,24 @@
     return rows;
   }
 
+  function previewTrigger(uid) {
+    return (
+      '<button class="cake-3d-trigger" type="button" data-open-3d aria-label="Открыть 3D-модель вашего торта">' +
+        SA.renderCakePreview(state, uid) +
+        '<span class="cake-3d-trigger__label">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg>' +
+          'Смотреть в 3D' +
+        '</span>' +
+      '</button>'
+    );
+  }
+
   function renderResultStep() {
     const rows = resultRows();
     const total = SA.calculateTotal(state);
     return (
       '<div class="result-hero">' +
-        '<div class="result-preview">' + SA.renderCakePreview(state, 'result') + '</div>' +
+        '<div class="result-preview">' + previewTrigger('result') + '</div>' +
         '<div>' +
           '<h3>Ваш индивидуальный торт</h3>' +
           '<p>Мы передадим кондитеру все выбранные параметры. Он свяжется с вами, чтобы подтвердить детали, эскиз и итоговую стоимость.</p>' +
@@ -341,7 +353,7 @@
   }
 
   function renderSummary() {
-    summaryPreview.innerHTML = SA.renderCakePreview(state, 'summary');
+    summaryPreview.innerHTML = previewTrigger('summary');
 
     const size = SA.getOption('sizes', state.sizeId);
     const sponge = SA.getOption('sponges', state.spongeId);
@@ -603,6 +615,75 @@
     if (action === 'prev') goPrev();
     else if (action === 'next') goNext();
     else if (action === 'submit') submitOrder();
+  });
+
+  /* ---------- 3D-просмотрщик (ленивая загрузка по нажатию) ---------- */
+  let viewerModulePromise = null;
+
+  function loadViewer() {
+    if (!viewerModulePromise) viewerModulePromise = import('./cake3d/viewer.js');
+    return viewerModulePromise;
+  }
+
+  function showImportFallback(svg) {
+    const old = document.getElementById('cakeViewerFallback');
+    if (old) old.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'cakeViewerFallback';
+    overlay.className = 'cv';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', '3D-эскиз недоступен');
+    overlay.innerHTML =
+      '<div class="cv__bar"><div class="cv__brand"><span class="cv__brand-name">Sweet Atelier</span><span class="cv__brand-sub">Торт в объёме</span></div>' +
+        '<button class="cv__close" type="button" data-fallback-close>Закрыть <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="cv__body"><div class="cv__panel"><span class="label">3D-эскиз</span><h2>Не удалось загрузить просмотрщик</h2>' +
+        '<p class="cv__lead">Проверьте соединение и попробуйте ещё раз. Плоский эскиз и все параметры вашего торта сохранены в конструкторе.</p></div>' +
+      '<div class="cv__stage"><div class="cv__fallback cv__fallback--import">' + (svg || '') + '</div></div></div>';
+    document.body.appendChild(overlay);
+    document.body.classList.add('modal-open');
+    const close = function () {
+      overlay.remove();
+      document.body.classList.remove('modal-open');
+      document.removeEventListener('keydown', onKey);
+    };
+    const onKey = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', function (e) {
+      if (e.target.closest('[data-fallback-close]') || e.target === overlay) close();
+    });
+    const btn = overlay.querySelector('[data-fallback-close]');
+    if (btn) btn.focus();
+  }
+
+  function open3D(trigger) {
+    if (!trigger || trigger.dataset.opening === '1') return;
+    trigger.dataset.opening = '1';
+    trigger.classList.add('is-opening');
+    const svg = trigger.querySelector('svg');
+    const svgMarkup = svg ? svg.outerHTML : '';
+    const snapshot = {
+      sizeId: state.sizeId,
+      spongeId: state.spongeId,
+      fillingId: state.fillingId,
+      exteriorId: state.exteriorId,
+      additionIds: state.additionIds.slice(),
+      inscriptionText: state.inscriptionText
+    };
+    loadViewer().then(function (mod) {
+      return mod.openViewer({ state: snapshot, sa: SA, svg: svgMarkup, trigger: trigger });
+    }).catch(function (err) {
+      if (window.console && console.warn) console.warn('Sweet Atelier 3D:', err);
+      showImportFallback(svgMarkup);
+    }).then(function () {
+      trigger.dataset.opening = '';
+      trigger.classList.remove('is-opening');
+    });
+  }
+
+  root.addEventListener('click', function (e) {
+    const trigger = e.target.closest('[data-open-3d]');
+    if (trigger) open3D(trigger);
   });
 
   /* ---------- Старт ---------- */
